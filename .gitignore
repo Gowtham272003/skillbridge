@@ -1,0 +1,5 @@
+skillbridge/target/
+skillbridge/.settings/
+skillbridge/src/main/resources/application.properties
+skillbridge-frontend/node_modules/
+skillbridge-frontend/dist/

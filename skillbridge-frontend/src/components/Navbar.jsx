@@ -1,0 +1,87 @@
+import { useEffect } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  Sparkles, BookOpen, CalendarCheck, Wallet, Trophy, UserCircle, ShieldCheck,
+  LogOut, Zap, Search, TrendingUp, Users, MessageCircle,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
+import { connectSocket, disconnectSocket } from "../api/socket";
+
+const links = [
+  { to: "/matches", label: "Matches", icon: Sparkles },
+  { to: "/students", label: "Students", icon: Search },
+  { to: "/connections", label: "Connections", icon: Users },
+  { to: "/chat", label: "Chat", icon: MessageCircle },
+  { to: "/skills", label: "Skills", icon: BookOpen },
+  { to: "/bookings", label: "Bookings", icon: CalendarCheck },
+  { to: "/progress", label: "Progress", icon: TrendingUp },
+  { to: "/wallet", label: "Wallet", icon: Wallet },
+  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { to: "/profile", label: "Profile", icon: UserCircle },
+];
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // the Navbar exists only while logged in, so this is the right place to open the socket
+  useEffect(() => {
+    connectSocket();
+    return () => disconnectSocket();
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const allLinks =
+    user?.role === "ADMIN"
+      ? [...links, { to: "/admin", label: "Admin", icon: ShieldCheck }]
+      : links;
+
+  return (
+    <nav className="sticky top-0 z-50 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 shadow-lg">
+      <div className="max-w-6xl mx-auto flex items-center gap-2 px-4 py-3 flex-wrap">
+        <div className="flex items-center gap-2 mr-4 text-white font-extrabold text-xl">
+          <Zap className="w-6 h-6 text-yellow-300" />
+          SkillBridge
+        </div>
+
+        {allLinks.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition ${
+                isActive
+                  ? "bg-white text-indigo-700 shadow"
+                  : "text-white/90 hover:bg-white/20"
+              }`
+            }
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </NavLink>
+        ))}
+
+        <div className="ml-auto flex items-center gap-3">
+          <NotificationBell />
+          <span className="hidden sm:flex items-center gap-2 text-white text-sm">
+            <span className="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center font-bold">
+              {user?.name?.[0]?.toUpperCase()}
+            </span>
+            {user?.name}
+          </span>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 bg-white/90 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-white hover:scale-105 transition cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+}
