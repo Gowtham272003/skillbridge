@@ -11,7 +11,10 @@ import org.springframework.stereotype.Component;
 public class AdminSeeder implements CommandLineRunner {
 
     private static final String ADMIN_EMAIL = "admin@skillbridge.com";
-    private static final String ADMIN_PASSWORD = "Admin@123";
+
+    // NEW: read from the ADMIN_PASSWORD environment variable, or use this local default
+    private static final String ADMIN_PASSWORD =
+            System.getenv().getOrDefault("ADMIN_PASSWORD", "Admin@123");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
