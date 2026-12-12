@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
@@ -43,32 +44,35 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 shadow-lg">
-      <div className="max-w-6xl mx-auto flex items-center gap-2 px-4 py-3 flex-wrap">
-        <div className="flex items-center gap-2 mr-4 text-white font-extrabold text-xl">
+      {/* NEW: phones scroll sideways (scrollbar hidden); laptops wrap with no scrollbar */}
+      <div className="max-w-6xl mx-auto flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-3 overflow-x-auto lg:overflow-visible lg:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 mr-2 sm:mr-4 text-white font-extrabold text-xl shrink-0">
           <Zap className="w-6 h-6 text-yellow-300" />
-          SkillBridge
+          <span className="hidden sm:inline">SkillBridge</span>
         </div>
 
         {allLinks.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
+            title={label}
+            aria-label={label}
             className={({ isActive }) =>
-              `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition ${
+              `shrink-0 flex items-center justify-center gap-1.5 w-10 h-10 lg:w-auto lg:h-auto lg:px-3 lg:py-1.5 rounded-full text-sm font-medium transition ${
                 isActive
                   ? "bg-white text-indigo-700 shadow"
                   : "text-white/90 hover:bg-white/20"
               }`
             }
           >
-            <Icon className="w-4 h-4" />
-            {label}
+            <Icon className="w-5 h-5 lg:w-4 lg:h-4" />
+            <span className="hidden lg:inline">{label}</span>
           </NavLink>
         ))}
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto shrink-0 flex items-center gap-2 sm:gap-3 pl-2">
           <NotificationBell />
-          <span className="hidden sm:flex items-center gap-2 text-white text-sm">
+          <span className="hidden md:flex items-center gap-2 text-white text-sm">
             <span className="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center font-bold">
               {user?.name?.[0]?.toUpperCase()}
             </span>
@@ -76,9 +80,12 @@ export default function Navbar() {
           </span>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 bg-white/90 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-white hover:scale-105 transition cursor-pointer"
+            title="Logout"
+            aria-label="Logout"
+            className="flex items-center justify-center gap-1.5 bg-white/90 text-indigo-700 w-10 h-10 lg:w-auto lg:h-auto lg:px-3 lg:py-1.5 rounded-full text-sm font-medium hover:bg-white hover:scale-105 transition cursor-pointer"
           >
-            <LogOut className="w-4 h-4" /> Logout
+            <LogOut className="w-5 h-5 lg:w-4 lg:h-4" />
+            <span className="hidden lg:inline">Logout</span>
           </button>
         </div>
       </div>

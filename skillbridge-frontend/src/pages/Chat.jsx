@@ -1,6 +1,7 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Send, MessageCircle } from "lucide-react";
+import { Send, MessageCircle, ArrowLeft } from "lucide-react"; // NEW: ArrowLeft
 import api, { getError } from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { onMessage, onPresence } from "../api/socket";
@@ -115,7 +116,7 @@ export default function Chat() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-extrabold flex items-center gap-2 bg-gradient-to-r from-indigo-700 to-fuchsia-600 bg-clip-text text-transparent">
+      <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 bg-gradient-to-r from-indigo-700 to-fuchsia-600 bg-clip-text text-transparent">
         <MessageCircle className="w-7 h-7 text-fuchsia-600" /> Chat
       </h1>
 
@@ -131,8 +132,8 @@ export default function Chat() {
 
       {conversations.length > 0 && (
         <div className="grid md:grid-cols-3 gap-4">
-          {/* conversation list */}
-          <div className="card p-0 overflow-hidden md:col-span-1">
+          {/* conversation list: on phones it is hidden while a chat is open */}
+          <div className={`card p-0 overflow-hidden md:col-span-1 ${activeId ? "hidden md:block" : ""}`}> {/* NEW */}
             {conversations.map((c) => (
               <button key={c.userId} onClick={() => setActiveId(c.userId)}
                 className={`w-full text-left flex items-center gap-3 px-4 py-3 border-b cursor-pointer transition ${
@@ -159,13 +160,18 @@ export default function Chat() {
             ))}
           </div>
 
-          {/* messages */}
-          <div className="card md:col-span-2 flex flex-col">
+          {/* messages: on phones it shows only after a conversation is selected */}
+          <div className={`card md:col-span-2 flex flex-col ${activeId ? "" : "hidden md:flex"}`}> {/* NEW */}
             {!activeId && <p className="text-gray-500">Select a conversation.</p>}
 
             {activeId && (
               <>
                 <div className="flex items-center gap-2 border-b pb-3 mb-3">
+                  {/* NEW: back button, phones only */}
+                  <button type="button" onClick={() => setActiveId(null)}
+                    className="md:hidden p-1 -ml-1 text-indigo-700 cursor-pointer" aria-label="Back">
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
                   <span className="font-bold">{active?.name || "Chat"}</span>
                   {active && (
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
@@ -176,13 +182,14 @@ export default function Chat() {
                   )}
                 </div>
 
-                <div ref={boxRef} className="h-96 overflow-y-auto space-y-2 pr-1">
+                {/* NEW: shorter on phones */}
+                <div ref={boxRef} className="h-[55vh] sm:h-96 overflow-y-auto space-y-2 pr-1">
                   {messages.length === 0 && <p className="text-gray-400 text-sm">No messages yet.</p>}
                   {messages.map((m) => {
                     const mine = m.senderId === user.userId;
                     return (
                       <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                        <div className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
+                        <div className={`max-w-[85%] sm:max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
                           mine ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white border rounded-bl-sm"
                         }`}>
                           <p className="whitespace-pre-wrap break-words">{m.content}</p>
@@ -199,7 +206,8 @@ export default function Chat() {
                   <input className="input" placeholder="Type a message..." maxLength={1000}
                     value={text} onChange={(e) => setText(e.target.value)} />
                   <button className="btn flex items-center gap-1" type="submit">
-                    <Send className="w-4 h-4" /> Send
+                    <Send className="w-4 h-4" />
+                    <span className="hidden sm:inline">Send</span> {/* NEW */}
                   </button>
                 </form>
               </>

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -32,12 +33,15 @@ export default function Login() {
     <>
       {/* full-screen background image */}
       <div
-        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/SkillBridge.png')" }}
+        className="fixed inset-0 -z-10 bg-cover bg-no-repeat"
+        style={{
+          backgroundImage: "url('/SkillBridge.png')",
+          backgroundPosition: "60% center", // NEW: keeps the people and bridge visible on phones
+        }}
       />
 
       {/* items-end + pb pushes the form down, below the logo */}
-      <div className="min-h-[88vh] flex items-end justify-center pb-6">
+      <div className="min-h-[88vh] flex items-end justify-center pb-6 px-3"> {/* NEW: px-3 */}
         <div className="w-full max-w-sm px-2">
           {error && (
             <p className="bg-red-100 text-red-700 p-2 rounded-xl mb-3 text-center">{error}</p>
