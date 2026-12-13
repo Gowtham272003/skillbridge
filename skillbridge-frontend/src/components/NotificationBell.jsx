@@ -15,20 +15,22 @@ export default function NotificationBell() {
   const loadItems = () =>
     api.get("/notifications").then(({ data }) => setItems(data)).catch(() => {});
 
-  // check for new notifications every 15 seconds
   useEffect(() => {
     loadCount();
     const timer = setInterval(loadCount, 15000);
     return () => clearInterval(timer);
   }, []);
 
-  // close the dropdown when clicking outside
   useEffect(() => {
     const handler = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
   }, []);
 
   const toggle = () => {
@@ -50,9 +52,9 @@ export default function NotificationBell() {
   };
 
   return (
-    <div className="relative" ref={ref}>
-      <button onClick={toggle}
-        className="relative w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition cursor-pointer">
+    <div className="sm:relative" ref={ref}>
+      <button onClick={toggle} aria-label="Notifications"
+        className="relative w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition cursor-pointer">
         <Bell className="w-5 h-5" />
         {count > 0 && (
           <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
@@ -62,11 +64,11 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white rounded-2xl shadow-2xl text-gray-800 z-50">
-          <div className="flex items-center justify-between px-4 py-3 border-b">
+        <div className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 max-h-[70vh] overflow-y-auto bg-white rounded-2xl shadow-2xl text-gray-800 z-[60]">
+          <div className="flex items-center justify-between px-4 py-3 border-b sticky top-0 bg-white">
             <span className="font-bold">Notifications</span>
             <button onClick={markAll}
-              className="text-xs text-indigo-600 flex items-center gap-1 cursor-pointer hover:underline">
+              className="text-xs text-indigo-600 flex items-center gap-1 cursor-pointer">
               <CheckCheck className="w-4 h-4" /> Mark all read
             </button>
           </div>

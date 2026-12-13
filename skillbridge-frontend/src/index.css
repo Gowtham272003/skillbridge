@@ -80,3 +80,11 @@ body {
   background: linear-gradient(135deg, #e0e7ff 0%, #fae8ff 45%, #cffafe 100%);
   background-attachment: fixed;
 }
+/* ---------- phone tweaks ---------- */
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px; }   /* stops iPhone zooming into fields */
+  .card { padding: 0.9rem; }
+  .page-title { font-size: 1.4rem; padding: 0.4rem 0.8rem; }
+  .btn, .btn-green, .btn-red, .btn-gray { min-height: 40px; }
+  body { overflow-x: hidden; }
+}
